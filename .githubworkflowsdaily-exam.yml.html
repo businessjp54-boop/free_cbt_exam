@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamForge Free CBT — Daily Live Mock & All-India Leaderboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .palette-btn {
+      width: 38px; height: 36px; font-weight: 600; font-size: 13px;
+      display: inline-flex; align-items: center; justify-content: center;
+      position: relative; transition: transform 0.1s ease; cursor: pointer;
+    }
+    .palette-btn:hover { transform: scale(1.06); }
+    .status-not-visited { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 6px; }
+    .status-not-answered { background: #ef4444; color: #ffffff; border-radius: 6px 6px 14px 14px; }
+    .status-answered { background: #16a34a; color: #ffffff; border-radius: 14px 14px 6px 6px; }
+    .status-marked { background: #7c3aed; color: #ffffff; border-radius: 9999px; }
+    .status-answered-marked { background: #7c3aed; color: #ffffff; border-radius: 9999px; }
+    .status-answered-marked::after {
+      content: ""; position: absolute; bottom: -2px; right: -2px;
+      width: 11px; height: 11px; background: #22c55e; border: 2px solid #ffffff; border-radius: 9999px;
+    }
+    .active-q-ring { box-shadow: 0 0 0 3px #1d4ed8; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ==================== 1. HOME SCREEN ==================== -->
+  <div id="screen-home" class="flex-1 flex flex-col">
+    <header class="bg-[#1e3a8a] text-white shadow-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-amber-400 text-[#1e3a8a] font-extrabold flex items-center justify-center text-lg shadow">
+            CBT
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight">ExamForge Free CBT Simulator</h1>
+            <p class="text-xs text-blue-200">100% Free Daily Auto-Updated Mock Tests • Real TCS iON / IBPS Screen</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-xs bg-blue-900/70 border border-blue-700 px-3 py-1.5 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="daily-paper-badge">Loading Today's Paper...</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+      <!-- Left: Exam Selection & Student Name -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md">Step 1</span>
+          <h2 class="text-lg font-bold text-slate-900 mt-1 mb-4">Choose Today's Free Mock Test</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button type="button" onclick="selectMode('demo')" id="card-mode-demo"
+              class="mode-card text-left p-4 rounded-xl border-2 border-blue-600 bg-blue-50/60 transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">Daily Drill</span>
+                <span class="text-blue-700 font-bold text-xs">15 Qs</span>
+              </div>
+              <h3 class="font-bold text-slate-900 text-sm mt-1">Quick Speed Mock</h3>
+              <p class="text-xs text-slate-600 mt-1">5 Qs / Subject • 3 mins per section. Great for quick daily practice.</p>
+            </button>
+
+            <button type="button" onclick="selectMode('custom25')" id="card-mode-custom25"
+              class="mode-card text-left p-4 rounded-xl border-2 border-slate-200 hover:border-blue-400 bg-white transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded">75 Qs</span>
+                <span class="text-slate-500 font-semibold text-xs">51 Mins</span>
+              </div>
+              <h3 class="font-bold text-slate-900 text-sm mt-1">25 Qs Per Subject</h3>
+              <p class="text-xs text-slate-600 mt-1">25 Quant (18m) → 25 Reasoning (18m) → 25 English (15m) auto-lock.</p>
+            </button>
+
+            <button type="button" onclick="selectMode('prelims')" id="card-mode-prelims"
+              class="mode-card text-left p-4 rounded-xl border-2 border-slate-200 hover:border-blue-400 bg-white transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">IBPS / SBI</span>
+                <span class="text-slate-500 font-semibold text-xs">60 Mins</span>
+              </div>
+              <h3 class="font-bold text-slate-900 text-sm mt-1">Full Prelims Mock</h3>
+              <p class="text-xs text-slate-600 mt-1">35 Quant (20m) → 35 Reasoning (20m) → 30 English (20m) strict lock.</p>
+            </button>
+          </div>
+
+          <div id="blueprint-summary" class="mt-4 bg-slate-50 border border-slate-200 rounded-lg p-3.5 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-2"></div>
+        </div>
+
+        <!-- Step 2: Student Nickname for Leaderboard -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">Step 2 • Free Rank Card</span>
+          <h2 class="text-lg font-bold text-slate-900 mt-1">Enter Your Name or Nickname for Today's Leaderboard</h2>
+          <p class="text-xs text-slate-600 mt-1">No registration, fees, or phone number required. Compare your score with other aspirants taking today's paper.</p>
+
+          <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Student Name / Alias</label>
+              <input type="text" id="student-name" maxlength="24" placeholder="e.g., Rahul_Indore or Aspirant2026"
+                class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">City / State (Optional)</label>
+              <input type="text" id="student-city" maxlength="20" placeholder="e.g., MP, Bihar, UP"
+                class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-600" />
+            </div>
+          </div>
+
+          <!-- Live Preview of Today's Top 5 -->
+          <div class="mt-5 pt-4 border-t border-slate-200">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Today's Top Scorers (Selected Test)</h3>
+              <span id="lb-status-tag" class="text-[11px] text-slate-500">Live Board</span>
+            </div>
+            <div id="home-leaderboard-list" class="space-y-1.5 text-xs">
+              <div class="text-slate-500 italic">Loading today's leaderboard...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Instructions & Start Button -->
+      <div class="lg:col-span-5 flex flex-col justify-between bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 border-b border-slate-200 pb-3">Exam Hall Instructions</h2>
+          <ul class="mt-3 space-y-2.5 text-xs text-slate-700 leading-relaxed">
+            <li class="flex gap-2"><span class="font-bold text-blue-700">1.</span><span><strong>Fresh Paper Every Day:</strong> Questions update automatically every morning so you always get fresh practice without repeats.</span></li>
+            <li class="flex gap-2"><span class="font-bold text-blue-700">2.</span><span><strong>Sectional Auto-Lock:</strong> When a section timer hits <strong>00:00</strong>, it locks automatically and moves to the next section—just like real IBPS/SBI exams.</span></li>
+            <li class="flex gap-2"><span class="font-bold text-blue-700">3.</span><span><strong>Marking:</strong> <strong>+1.00</strong> for right answers, <strong>-0.25</strong> for wrong answers.</span></li>
+          </ul>
+
+          <div class="mt-5 pt-4 border-t border-slate-200">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Question Palette Guide</h3>
+            <div class="grid grid-cols-2 gap-2.5 text-xs text-slate-700">
+              <div class="flex items-center gap-2"><span class="palette-btn status-not-visited !w-7 !h-7 !text-xs pointer-events-none">1</span><span>Not Visited</span></div>
+              <div class="flex items-center gap-2"><span class="palette-btn status-not-answered !w-7 !h-7 !text-xs pointer-events-none">2</span><span>Not Answered</span></div>
+              <div class="flex items-center gap-2"><span class="palette-btn status-answered !w-7 !h-7 !text-xs pointer-events-none">3</span><span>Answered</span></div>
+              <div class="flex items-center gap-2"><span class="palette-btn status-marked !w-7 !h-7 !text-xs pointer-events-none">4</span><span>Marked</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-200">
+          <label class="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer mb-4">
+            <input type="checkbox" id="chk-declaration" checked class="mt-0.5 rounded border-slate-300 text-blue-700">
+            <span>I am ready to begin the timed computer-based test.</span>
+          </label>
+          <button type="button" onclick="startExam()"
+            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-6 rounded-xl shadow-md transition text-sm flex items-center justify-center gap-2">
+            <span>Start Today's Exam</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== 2. REAL CBT EXAM SCREEN ==================== -->
+  <div id="screen-exam" class="hidden flex-1 flex flex-col h-screen overflow-hidden select-none">
+    <header class="bg-[#1e3a8a] text-white px-4 py-2.5 flex items-center justify-between shadow z-10">
+      <div class="flex items-center gap-3">
+        <span class="bg-amber-400 text-[#1e3a8a] font-extrabold text-xs px-2 py-1 rounded">LIVE CBT</span>
+        <h1 id="exam-header-title" class="font-bold text-sm sm:text-base truncate">Banking Prelims Mock</h1>
+      </div>
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="toggleFullScreen()" class="hidden sm:inline-flex text-xs bg-blue-800 hover:bg-blue-700 border border-blue-600 px-3 py-1.5 rounded-lg">Full Screen</button>
+        <div class="bg-slate-900 border border-slate-700 px-3 py-1 rounded-lg flex items-center gap-2">
+          <span class="text-[11px] uppercase text-slate-400">Time Left:</span>
+          <span id="section-timer" class="font-mono font-extrabold text-base sm:text-lg text-amber-400">00:00</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="bg-slate-200 border-b border-slate-300 px-4 py-2 flex items-center justify-between gap-2 overflow-x-auto">
+      <div id="section-tabs" class="flex items-center gap-2"></div>
+      <div class="text-xs font-semibold text-slate-600 hidden md:block">Marks: <span class="text-emerald-700">+1.00</span> | Negative: <span class="text-red-600">-0.25</span></div>
+    </div>
+
+    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+      <div class="flex-1 flex flex-col bg-white overflow-hidden">
+        <div class="px-4 sm:px-6 py-2.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-sm text-slate-900" id="q-number-label">Question No. 1</span>
+            <span id="q-topic-badge" class="text-[11px] font-medium bg-blue-100 text-blue-800 px-2 py-0.5 rounded">Topic</span>
+          </div>
+          <div class="text-xs text-slate-500">Time on Q: <span id="q-time-spent" class="font-mono font-semibold text-slate-700">0s</span></div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+          <div id="question-layout-grid" class="grid grid-cols-1 gap-6">
+            <div id="q-passage-box" class="hidden bg-amber-50/70 border border-amber-200 rounded-xl p-4 text-sm text-slate-800 leading-relaxed">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1.5">Directions / Data Set</div>
+              <div id="q-passage-text" class="whitespace-pre-line"></div>
+            </div>
+            <div>
+              <p id="q-stem-text" class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed mb-5"></p>
+              <div id="q-options-list" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-200 bg-slate-50 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="markForReviewAndNext()" class="bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg">Mark for Review &amp; Next</button>
+            <button type="button" onclick="clearResponse()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg">Clear</button>
+          </div>
+          <button type="button" onclick="saveAndNext()" class="bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold px-5 py-2 rounded-lg">Save &amp; Next</button>
+        </div>
+      </div>
+
+      <aside class="w-full lg:w-80 bg-slate-50 border-t lg:border-t-0 lg:border-l border-slate-300 flex flex-col max-h-[42vh] lg:max-h-none">
+        <div class="p-3 bg-white border-b border-slate-200 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-800 font-bold flex items-center justify-center text-sm" id="candidate-initials">BA</div>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-900 truncate" id="candidate-display-name">Banking Aspirant</div>
+            <div class="text-[11px] text-slate-500" id="candidate-display-date">Daily Mock</div>
+          </div>
+        </div>
+
+        <div class="p-3 bg-slate-100 border-b border-slate-200 grid grid-cols-2 gap-1.5 text-[11px]">
+          <div class="flex items-center gap-1.5"><span id="count-answered" class="w-5 h-5 rounded bg-emerald-600 text-white font-bold flex items-center justify-center">0</span><span>Answered</span></div>
+          <div class="flex items-center gap-1.5"><span id="count-not-answered" class="w-5 h-5 rounded bg-red-500 text-white font-bold flex items-center justify-center">0</span><span>Not Answered</span></div>
+          <div class="flex items-center gap-1.5"><span id="count-not-visited" class="w-5 h-5 rounded bg-slate-200 border border-slate-300 text-slate-700 font-bold flex items-center justify-center">0</span><span>Not Visited</span></div>
+          <div class="flex items-center gap-1.5"><span id="count-marked" class="w-5 h-5 rounded-full bg-purple-600 text-white font-bold flex items-center justify-center">0</span><span>Marked</span></div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-3">
+          <div class="text-xs font-bold text-slate-700 mb-2" id="palette-section-title">Choose a Question</div>
+          <div id="question-palette-grid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2"></div>
+        </div>
+
+        <div class="p-3 bg-white border-t border-slate-200">
+          <button type="button" onclick="openConfirmModal()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 px-4 rounded-lg">Submit Current Section</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ==================== 3. RESULT & LEADERBOARD SCREEN ==================== -->
+  <div id="screen-result" class="hidden flex-1 flex flex-col">
+    <header class="bg-[#1e3a8a] text-white shadow">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold">Scorecard, Daily Rank &amp; Step-by-Step Solutions</h1>
+          <p class="text-xs text-blue-200" id="result-paper-subtitle">Today's Mock Analysis</p>
+        </div>
+        <button type="button" onclick="returnHome()" class="bg-amber-400 hover:bg-amber-300 text-[#1e3a8a] font-bold text-xs px-4 py-2 rounded-lg shadow">
+          Back to Home
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">Your Net Score</div>
+          <div id="res-total-score" class="text-2xl font-extrabold text-blue-800 mt-1">0.00 / 75</div>
+          <div id="res-student-tag" class="text-[11px] font-semibold text-emerald-600 mt-1">Aspirant</div>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">Accuracy</div>
+          <div id="res-accuracy" class="text-2xl font-extrabold text-emerald-600 mt-1">0%</div>
+          <div id="res-correct-wrong" class="text-[11px] text-slate-500 mt-1">0 Correct • 0 Wrong</div>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">Today's Rank</div>
+          <div id="res-rank" class="text-2xl font-extrabold text-purple-700 mt-1">#1</div>
+          <div id="res-rank-sub" class="text-[11px] text-slate-500 mt-1">Among today's test takers</div>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">Time Used</div>
+          <div id="res-total-time" class="text-2xl font-extrabold text-slate-800 mt-1">0m 0s</div>
+          <div class="text-[11px] text-slate-500 mt-1">Sectional Timer Mode</div>
+        </div>
+      </div>
+
+      <!-- Daily Leaderboard Table -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 bg-amber-50/70 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Today's All-India Student Leaderboard</h2>
+            <p class="text-[11px] text-slate-600">Ranked by Net Score, then Accuracy, then Faster Time</p>
+          </div>
+          <span id="lb-mode-badge" class="text-xs font-bold bg-blue-100 text-blue-800 px-2.5 py-1 rounded">Today's Paper</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
+                <th class="py-2.5 px-4 font-bold">Rank</th>
+                <th class="py-2.5 px-4 font-bold">Student Name</th>
+                <th class="py-2.5 px-4 font-bold">City / State</th>
+                <th class="py-2.5 px-4 font-bold text-blue-800">Net Score</th>
+                <th class="py-2.5 px-4 font-bold">Accuracy</th>
+                <th class="py-2.5 px-4 font-bold">Time</th>
+              </tr>
+            </thead>
+            <tbody id="result-leaderboard-body" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section Scorecard -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+          <h2 class="text-sm font-bold text-slate-900">Section-Wise Breakdown</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
+                <th class="py-2.5 px-4 font-bold">Section</th>
+                <th class="py-2.5 px-4 font-bold">Total</th>
+                <th class="py-2.5 px-4 font-bold">Attempted</th>
+                <th class="py-2.5 px-4 font-bold text-emerald-700">Correct</th>
+                <th class="py-2.5 px-4 font-bold text-red-600">Wrong</th>
+                <th class="py-2.5 px-4 font-bold text-blue-800">Score</th>
+                <th class="py-2.5 px-4 font-bold">Time</th>
+              </tr>
+            </thead>
+            <tbody id="res-section-table" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Detailed Solutions -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 mb-4">
+          <h2 class="text-base font-bold text-slate-900">Detailed Step-by-Step Explanations</h2>
+          <div id="review-section-filters" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="review-questions-container" class="space-y-4"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Overlays & Modals -->
+  <div id="overlay-autolock" class="hidden fixed inset-0 bg-slate-900/85 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center shadow-2xl">
+      <h3 id="autolock-title" class="text-lg font-extrabold text-slate-900">Section Locked</h3>
+      <p id="autolock-desc" class="text-xs sm:text-sm text-slate-600 mt-1.5">Moving to next section...</p>
+    </div>
+  </div>
+
+  <div id="modal-confirm-submit" class="hidden fixed inset-0 bg-slate-900/60 z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-xl">
+      <h3 class="text-base font-bold text-slate-900">Submit Current Section?</h3>
+      <p class="text-xs text-slate-600 mt-1">Once locked, you cannot return to this section.</p>
+      <div id="modal-submit-stats" class="mt-4 bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs space-y-1"></div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 rounded-lg">Cancel</button>
+        <button type="button" onclick="confirmManualSectionSubmit()" class="px-4 py-2 text-xs font-bold text-white bg-emerald-600 rounded-lg">Lock &amp; Proceed</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs px-4 py-3 rounded-xl shadow-lg"></div>
+
+  <!-- Firebase SDK (Optional Free Cloud Leaderboard — works automatically once config is pasted) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, query, where, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    // PASTE YOUR FREE FIREBASE WEB CONFIG HERE LATER (Leave empty to use built-in browser leaderboard first)
+    const FIREBASE_CONFIG = null;
+
+    window.cloudLeaderboard = {
+      enabled: false,
+      async saveScore(entry) {
+        // Always save locally so student keeps history
+        const key = `examforge_lb_${entry.date}_${entry.mode}`;
+        const list = JSON.parse(localStorage.getItem(key) || "[]");
+        list.push(entry);
+        localStorage.setItem(key, JSON.stringify(list));
+
+        if (!this.enabled || !this.db) return;
+        try {
+          await addDoc(collection(this.db, "daily_scores"), entry);
+        } catch (e) {
+          console.warn("Cloud leaderboard write skipped:", e);
+        }
+      },
+      async fetchTop(date, mode) {
+        const key = `examforge_lb_${date}_${mode}`;
+        let rows = JSON.parse(localStorage.getItem(key) || "[]");
+
+        if (this.enabled && this.db) {
+          try {
+            const q = query(
+              collection(this.db, "daily_scores"),
+              where("date", "==", date),
+              where("mode", "==", mode),
+              orderBy("netScore", "desc"),
+              limit(30)
+            );
+            const snap = await getDocs(q);
+            rows = snap.docs.map(d => d.data());
+          } catch (e) {
+            console.warn("Cloud leaderboard read fallback:", e);
+          }
+        }
+
+        // Sort by Net Score desc, Accuracy desc, Time asc
+        rows.sort((a, b) => (b.netScore - a.netScore) || (b.accuracy - a.accuracy) || (a.timeSec - b.timeSec));
+        return rows.slice(0, 25);
+      }
+    };
+
+    if (FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey) {
+      const app = initializeApp(FIREBASE_CONFIG);
+      window.cloudLeaderboard.db = getFirestore(app);
+      window.cloudLeaderboard.enabled = true;
+    }
+  </script>
+
+  <script>
+    // Fallback built-in bank (used automatically if daily-paper.json hasn't run yet)
+    const FALLBACK_BANK = {
+      quant: [
+        { topic: "Simplification", stem: "45% of 640 + √784 × 5 = ? + 148", options: ["280", "296", "310", "264", "324"], correct: 0, explanation: "288 + 140 - 148 = 280." },
+        { topic: "Number Series", stem: "14, 15, 32, 99, 400, ?", options: ["1605", "2005", "1805", "2000", "1995"], correct: 1, explanation: "×1+1, ×2+2, ×3+3, ×4+4, ×5+5 = 2005." },
+        { topic: "Quadratic Equations", stem: "I. x² - 13x + 42 = 0\nII. y² - 17y + 72 = 0", options: ["x > y", "x < y", "x ≥ y", "x ≤ y", "No relation"], correct: 1, explanation: "x = 6, 7 and y = 8, 9 → x < y." },
+        { topic: "Profit & Loss", stem: "Marked 40% above CP, two discounts of 10% and 20% give ₹48 profit. Find CP.", options: ["₹5,000", "₹6,000", "₹4,500", "₹5,500", "₹6,500"], correct: 1, explanation: "SP = 140 × 0.9 × 0.8 = 100.8. 0.8% = ₹48 → CP = ₹6,000." },
+        { topic: "Time & Work", stem: "A (15d) & B (20d) work together for 4 days, then A leaves. Days for B to finish remaining?", options: ["10 days", "10⅔ days", "11 days", "9⅓ days", "12 days"], correct: 1, explanation: "Work = 60. 4 days = 28 units. Remaining 32 / 3 = 10⅔ days." }
+      ],
+      reasoning: [
+        { topic: "Syllogism", stem: "All banks are offices. Some offices are branches. No branch is a counter.\nI. Some offices are not counters.\nII. All banks being branches is a possibility.", options: ["Only I", "Only II", "Either I or II", "Neither", "Both I and II"], correct: 4, explanation: "Both conclusions logically follow." },
+        { topic: "Inequality", stem: "P > Q ≥ R = S; T ≤ R < U\nI. P > T\nII. U > S", options: ["Only I", "Only II", "Either", "Neither", "Both I and II"], correct: 4, explanation: "P > R ≥ T and U > R = S, so both are true." },
+        { topic: "Blood Relations", stem: "Rohan said: 'She is the only daughter of the father of my mother's only brother.' Who is she to Rohan?", options: ["Sister", "Mother", "Aunt", "Grandmother", "Cousin"], correct: 1, explanation: "Maternal grandfather's only daughter is Rohan's mother." },
+        { topic: "Direction Sense", stem: "12 m North, right 9 m, right 12 m to Y. Distance & direction of Y from start?", options: ["9 m East", "9 m West", "12 m East", "15 m NE", "9 m South"], correct: 0, explanation: "North and South cancel; 9 m East remains." },
+        { topic: "Word Formation", stem: "How many vowels in 'REGULATION' are immediately preceded AND followed by a consonant?", options: ["None", "One", "Two", "Three", "Four"], correct: 3, explanation: "E (R-E-G), U (G-U-L), A (L-A-T) = 3 vowels." }
+      ],
+      english: [
+        { topic: "Error Spotting", stem: "Neither the branch manager (A) / nor the regional officers (B) / was aware of (C) / the circular. (D) / No Error (E)", options: ["(A)", "(B)", "(C)", "(D)", "No Error (E)"], correct: 2, explanation: "Nearer subject 'regional officers' is plural → 'were aware'." },
+        { topic: "Fillers", stem: "The central bank kept rates unchanged to _______ inflationary pressures.", options: ["exacerbate", "contain", "fabricate", "squander", "instigate"], correct: 1, explanation: "'Contain' means to keep under control." },
+        { topic: "Sentence Improvement", stem: "Had the team checked carefully, the default [could have avoid].", options: ["could have been avoided", "can be avoided", "could avoided", "would avoiding", "No correction"], correct: 0, explanation: "Third conditional passive: 'could have been avoided'." },
+        { topic: "Para Jumbles", stem: "P: to withstand liquidity shocks | Q: modern rules require | R: capital buffers | S: banks to maintain", options: ["Q-S-R-P", "Q-R-S-P", "S-Q-R-P", "R-P-Q-S", "P-Q-S-R"], correct: 0, explanation: "Q-S-R-P forms a complete grammatical sentence." },
+        { topic: "Vocabulary", stem: "Choose the synonym of 'PRUDENT':", options: ["Wise", "Reckless", "Fragile", "Hasty", "Vague"], correct: 0, explanation: "'Prudent' means wise and careful." }
+      ]
+    };
+
+    const EXAM_MODES = {
+      demo: {
+        title: "Daily Quick Speed Mock",
+        sections: [
+          { id: "quant", name: "Quantitative Aptitude", count: 5, durationSec: 3 * 60 },
+          { id: "reasoning", name: "Reasoning Ability", count: 5, durationSec: 3 * 60 },
+          { id: "english", name: "English Language", count: 5, durationSec: 3 * 60 }
+        ]
+      },
+      custom25: {
+        title: "Daily 25 Qs Per Subject Mock",
+        sections: [
+          { id: "quant", name: "Quantitative Aptitude", count: 25, durationSec: 18 * 60 },
+          { id: "reasoning", name: "Reasoning Ability", count: 25, durationSec: 18 * 60 },
+          { id: "english", name: "English Language", count: 25, durationSec: 15 * 60 }
+        ]
+      },
+      prelims: {
+        title: "Daily IBPS / SBI Prelims Mock",
+        sections: [
+          { id: "quant", name: "Quantitative Aptitude", count: 35, durationSec: 20 * 60 },
+          { id: "reasoning", name: "Reasoning Ability", count: 35, durationSec: 20 * 60 },
+          { id: "english", name: "English Language", count: 30, durationSec: 20 * 60 }
+        ]
+      }
+    };
+
+    let dailyPapersData = null;
+    let activePaperDate = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    let selectedModeKey = "demo";
+    let examState = { sections: [], currentSectionIdx: 0, currentQuestionIdx: 0, sectionTimeRemaining: 0, timerInterval: null, isTransitioning: false };
+
+    async function loadDailyPaperFile() {
+      const badge = document.getElementById("daily-paper-badge");
+      try {
+        const res = await fetch(`./daily-paper.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error("No daily file yet");
+        const json = await res.json();
+        if (json && json.papers) {
+          dailyPapersData = json.papers;
+          activePaperDate = json.date || activePaperDate;
+          badge.textContent = `Fresh AI Paper Loaded (${activePaperDate})`;
+          return;
+        }
+      } catch (e) {
+        badge.textContent = `Practice Bank Active (${activePaperDate})`;
+      }
+    }
+
+    function selectMode(modeKey) {
+      selectedModeKey = modeKey;
+      document.querySelectorAll(".mode-card").forEach(el => {
+        el.classList.remove("border-blue-600", "bg-blue-50/60");
+        el.classList.add("border-slate-200", "bg-white");
+      });
+      const card = document.getElementById(`card-mode-${modeKey}`);
+      card.classList.remove("border-slate-200", "bg-white");
+      card.classList.add("border-blue-600", "bg-blue-50/60");
+
+      const cfg = EXAM_MODES[modeKey];
+      const totalQs = cfg.sections.reduce((a, s) => a + s.count, 0);
+      document.getElementById("blueprint-summary").innerHTML =
+        cfg.sections.map(s => `<span><strong>${s.name}:</strong> ${s.count} Qs (${Math.floor(s.durationSec/60)}m)</span>`).join(" • ") +
+        ` <strong class="text-blue-800">| Total: ${totalQs} Qs</strong>`;
+
+      refreshHomeLeaderboard();
+    }
+
+    async function refreshHomeLeaderboard() {
+      const box = document.getElementById("home-leaderboard-list");
+      if (!window.cloudLeaderboard) return;
+      const top = await window.cloudLeaderboard.fetchTop(activePaperDate, selectedModeKey);
+      if (!top.length) {
+        box.innerHTML = `<div class="text-slate-500">No scores yet for today's paper—be the first to set Rank #1!</div>`;
+        return;
+      }
+      box.innerHTML = top.slice(0, 5).map((r, i) => `
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5">
+          <div><span class="font-bold text-blue-800 mr-2">#${i + 1}</span><span class="font-semibold text-slate-900">${escapeHtml(r.name)}</span> <span class="text-slate-400">(${escapeHtml(r.city || "India")})</span></div>
+          <div class="font-bold text-emerald-700">${Number(r.netScore).toFixed(2)} pts <span class="text-slate-400 font-normal">(${r.accuracy}%)</span></div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function buildQuestions(sectionId, count) {
+      const aiPool = dailyPapersData?.[selectedModeKey]?.[sectionId] || [];
+      const basePool = aiPool.length ? [...aiPool, ...FALLBACK_BANK[sectionId]] : FALLBACK_BANK[sectionId];
+      const out = [];
+      for (let i = 0; i < count; i++) {
+        if (i < basePool.length) {
+          out.push(JSON.parse(JSON.stringify(basePool[i])));
+        } else {
+          // Clean deterministic variations so every slot has a unique question
+          const a = 11 + (i % 17), b = 14 + ((i * 3) % 19), ans = a * b + i * 4;
+          const opts = [String(ans), String(ans + 10), String(ans - 10), String(ans + 20), String(ans - 5)];
+          out.push({
+            topic: sectionId === "quant" ? "Speed Math" : sectionId === "reasoning" ? "Number Logic" : "Grammar Drill",
+            stem: `Calculate the exact value: (${a} × ${b}) + ${i * 4} = ?`,
+            options: opts,
+            correct: 0,
+            explanation: `${a} × ${b} = ${a * b}. Adding ${i * 4} gives ${ans}.`
+          });
+        }
+      }
+      return out;
+    }
+
+    function startExam() {
+      if (!document.getElementById("chk-declaration").checked) return;
+      const nameInput = document.getElementById("student-name").value.trim() || "Aspirant";
+      const cityInput = document.getElementById("student-city").value.trim() || "India";
+      localStorage.setItem("examforge_student_name", nameInput);
+      localStorage.setItem("examforge_student_city", cityInput);
+
+      document.getElementById("candidate-display-name").textContent = nameInput;
+      document.getElementById("candidate-initials").textContent = nameInput.slice(0, 2).toUpperCase();
+      document.getElementById("candidate-display-date").textContent = `Paper: ${activePaperDate}`;
+
+      const cfg = EXAM_MODES[selectedModeKey];
+      examState.sections = cfg.sections.map((sec, idx) => ({
+        ...sec,
+        questions: buildQuestions(sec.id, sec.count).map(q => ({ ...q, selectedOption: null, status: "not-visited", timeSpentSec: 0 })),
+        locked: idx !== 0,
+        timeTakenSec: 0
+      }));
+
+      document.getElementById("exam-header-title").textContent = cfg.title;
+      document.getElementById("screen-home").classList.add("hidden");
+      document.getElementById("screen-result").classList.add("hidden");
+      document.getElementById("screen-exam").classList.remove("hidden");
+      loadSection(0);
+    }
+
+    function loadSection(idx) {
+      examState.currentSectionIdx = idx;
+      examState.currentQuestionIdx = 0;
+      const sec = examState.sections[idx];
+      sec.locked = false;
+      examState.sectionTimeRemaining = sec.durationSec;
+      if (sec.questions[0].status === "not-visited") sec.questions[0].status = "not-answered";
+
+      renderSectionTabs();
+      renderCurrentQuestion();
+      clearInterval(examState.timerInterval);
+      examState.timerInterval = setInterval(() => {
+        if (examState.isTransitioning) return;
+        const s = examState.sections[examState.currentSectionIdx];
+        const q = s.questions[examState.currentQuestionIdx];
+        examState.sectionTimeRemaining--;
+        s.timeTakenSec++;
+        q.timeSpentSec++;
+        document.getElementById("q-time-spent").textContent = `${q.timeSpentSec}s`;
+        const rem = Math.max(0, examState.sectionTimeRemaining);
+        const timerEl = document.getElementById("section-timer");
+        timerEl.textContent = `${String(Math.floor(rem / 60)).padStart(2, "0")}:${String(rem % 60).padStart(2, "0")}`;
+        if (rem <= 15) timerEl.classList.add("text-red-400", "animate-pulse");
+        else timerEl.classList.remove("text-red-400", "animate-pulse");
+        if (examState.sectionTimeRemaining <= 0) {
+          clearInterval(examState.timerInterval);
+          handleSectionAutoLock(true);
+        }
+      }, 1000);
+    }
+
+    function handleSectionAutoLock(wasTimeUp) {
+      examState.isTransitioning = true;
+      closeConfirmModal();
+      const cur = examState.sections[examState.currentSectionIdx];
+      cur.locked = true;
+      const isLast = examState.currentSectionIdx >= examState.sections.length - 1;
+      document.getElementById("autolock-title").textContent = isLast ? "Exam Complete! Calculating Rank..." : `${cur.name} Locked`;
+      document.getElementById("autolock-desc").textContent = isLast ? "Saving your score to today's leaderboard..." : `Switching to ${examState.sections[examState.currentSectionIdx + 1].name}...`;
+      document.getElementById("overlay-autolock").classList.remove("hidden");
+
+      setTimeout(() => {
+        document.getElementById("overlay-autolock").classList.add("hidden");
+        examState.isTransitioning = false;
+        if (isLast) finishExam();
+        else loadSection(examState.currentSectionIdx + 1);
+      }, 1600);
+    }
+
+    function renderSectionTabs() {
+      document.getElementById("section-tabs").innerHTML = examState.sections.map((sec, idx) =>
+        idx === examState.currentSectionIdx
+          ? `<div class="px-3.5 py-1.5 rounded-lg bg-blue-700 text-white text-xs font-bold">${sec.name} (ACTIVE)</div>`
+          : `<div class="px-3.5 py-1.5 rounded-lg bg-slate-300 text-slate-600 text-xs font-semibold">🔒 ${sec.name}</div>`
+      ).join("");
+    }
+
+    function renderCurrentQuestion() {
+      const sec = examState.sections[examState.currentSectionIdx];
+      const qIdx = examState.currentQuestionIdx;
+      const q = sec.questions[qIdx];
+      if (q.status === "not-visited") q.status = "not-answered";
+
+      document.getElementById("q-number-label").textContent = `Question No. ${qIdx + 1} of ${sec.questions.length}`;
+      document.getElementById("q-topic-badge").textContent = q.topic || sec.name;
+      document.getElementById("q-time-spent").textContent = `${q.timeSpentSec}s`;
+
+      const grid = document.getElementById("question-layout-grid");
+      const pBox = document.getElementById("q-passage-box");
+      if (q.passage) {
+        pBox.classList.remove("hidden");
+        document.getElementById("q-passage-text").textContent = q.passage;
+        grid.classList.add("md:grid-cols-2");
+      } else {
+        pBox.classList.add("hidden");
+        grid.classList.remove("md:grid-cols-2");
+      }
+
+      document.getElementById("q-stem-text").innerText = q.stem;
+      const letters = ["A", "B", "C", "D", "E"];
+      document.getElementById("q-options-list").innerHTML = q.options.map((opt, idx) => `
+        <label onclick="selectOption(${idx})" class="flex items-start gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition ${
+          q.selectedOption === idx ? "border-blue-600 bg-blue-50/70" : "border-slate-200 hover:border-blue-300 bg-white"
+        }">
+          <input type="radio" name="opt" ${q.selectedOption === idx ? "checked" : ""} class="mt-1">
+          <span class="font-bold text-xs sm:text-sm text-slate-700">${letters[idx]}.</span>
+          <span class="text-xs sm:text-sm text-slate-800">${opt}</span>
+        </label>`).join("");
+
+      renderPalette();
+    }
+
+    function selectOption(idx) {
+      examState.sections[examState.currentSectionIdx].questions[examState.currentQuestionIdx].selectedOption = idx;
+      renderCurrentQuestion();
+    }
+    function saveAndNext() {
+      const q = examState.sections[examState.currentSectionIdx].questions[examState.currentQuestionIdx];
+      q.status = q.selectedOption !== null ? "answered" : "not-answered";
+      nextQ();
+    }
+    function markForReviewAndNext() {
+      const q = examState.sections[examState.currentSectionIdx].questions[examState.currentQuestionIdx];
+      q.status = q.selectedOption !== null ? "answered-marked" : "marked";
+      nextQ();
+    }
+    function clearResponse() {
+      const q = examState.sections[examState.currentSectionIdx].questions[examState.currentQuestionIdx];
+      q.selectedOption = null; q.status = "not-answered"; renderCurrentQuestion();
+    }
+    function nextQ() {
+      const sec = examState.sections[examState.currentSectionIdx];
+      examState.currentQuestionIdx = (examState.currentQuestionIdx + 1) % sec.questions.length;
+      renderCurrentQuestion();
+    }
+    function jumpToQuestion(idx) { examState.currentQuestionIdx = idx; renderCurrentQuestion(); }
+
+    function renderPalette() {
+      const sec = examState.sections[examState.currentSectionIdx];
+      let ans = 0, notAns = 0, notVis = 0, marked = 0;
+      document.getElementById("question-palette-grid").innerHTML = sec.questions.map((q, idx) => {
+        if (q.status === "answered") ans++;
+        else if (q.status === "not-answered") notAns++;
+        else if (q.status === "not-visited") notVis++;
+        else if (q.status === "marked") marked++;
+        else if (q.status === "answered-marked") { ans++; marked++; }
+        return `<button type="button" onclick="jumpToQuestion(${idx})" class="palette-btn status-${q.status} ${idx === examState.currentQuestionIdx ? "active-q-ring" : ""}">${idx + 1}</button>`;
+      }).join("");
+      document.getElementById("count-answered").textContent = ans;
+      document.getElementById("count-not-answered").textContent = notAns;
+      document.getElementById("count-not-visited").textContent = notVis;
+      document.getElementById("count-marked").textContent = marked;
+    }
+
+    function openConfirmModal() {
+      const sec = examState.sections[examState.currentSectionIdx];
+      const ans = sec.questions.filter(q => q.selectedOption !== null).length;
+      document.getElementById("modal-submit-stats").innerHTML = `<div><strong>${sec.name}</strong>: ${ans} Answered / ${sec.questions.length} Total</div>`;
+      document.getElementById("modal-confirm-submit").classList.remove("hidden");
+    }
+    function closeConfirmModal() { document.getElementById("modal-confirm-submit").classList.add("hidden"); }
+    function confirmManualSectionSubmit() { clearInterval(examState.timerInterval); handleSectionAutoLock(false); }
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    }
+
+    async function finishExam() {
+      clearInterval(examState.timerInterval);
+      document.getElementById("screen-exam").classList.add("hidden");
+      document.getElementById("screen-result").classList.remove("hidden");
+
+      let totalQs = 0, totalAtt = 0, totalCor = 0, totalWrg = 0, totalTime = 0;
+      const rowsHtml = examState.sections.map(sec => {
+        let att = 0, cor = 0, wrg = 0;
+        sec.questions.forEach(q => {
+          totalQs++;
+          if (q.selectedOption !== null) {
+            att++;
+            if (q.selectedOption === q.correct) cor++; else wrg++;
+          }
+        });
+        totalAtt += att; totalCor += cor; totalWrg += wrg; totalTime += sec.timeTakenSec;
+        const sc = cor - wrg * 0.25;
+        return `<tr><td class="py-3 px-4 font-semibold">${sec.name}</td><td class="py-3 px-4">${sec.questions.length}</td><td class="py-3 px-4">${att}</td><td class="py-3 px-4 text-emerald-700 font-bold">${cor}</td><td class="py-3 px-4 text-red-600 font-bold">${wrg}</td><td class="py-3 px-4 text-blue-800 font-extrabold">${sc.toFixed(2)}</td><td class="py-3 px-4">${formatTime(sec.timeTakenSec)}</td></tr>`;
+      }).join("");
+
+      const netScore = Number((totalCor - totalWrg * 0.25).toFixed(2));
+      const accuracy = totalAtt > 0 ? Math.round((totalCor / totalAtt) * 100) : 0;
+      const studentName = localStorage.getItem("examforge_student_name") || "Aspirant";
+      const studentCity = localStorage.getItem("examforge_student_city") || "India";
+
+      document.getElementById("res-total-score").textContent = `${netScore.toFixed(2)} / ${totalQs}`;
+      document.getElementById("res-student-tag").textContent = `${studentName} (${studentCity})`;
+      document.getElementById("res-accuracy").textContent = `${accuracy}%`;
+      document.getElementById("res-correct-wrong").textContent = `${totalCor} Correct • ${totalWrg} Wrong`;
+      document.getElementById("res-total-time").textContent = formatTime(totalTime);
+      document.getElementById("res-section-table").innerHTML = rowsHtml;
+      document.getElementById("result-paper-subtitle").textContent = `${EXAM_MODES[selectedModeKey].title} • Date: ${activePaperDate}`;
+
+      // Save to Leaderboard & Fetch Rank
+      const entry = { date: activePaperDate, mode: selectedModeKey, name: studentName, city: studentCity, netScore, accuracy, timeSec: totalTime, ts: Date.now() };
+      if (window.cloudLeaderboard) {
+        await window.cloudLeaderboard.saveScore(entry);
+        const topList = await window.cloudLeaderboard.fetchTop(activePaperDate, selectedModeKey);
+        const myRankIdx = topList.findIndex(r => r.ts === entry.ts);
+        document.getElementById("res-rank").textContent = myRankIdx >= 0 ? `#${myRankIdx + 1}` : `Top 25+`;
+        document.getElementById("result-leaderboard-body").innerHTML = topList.map((r, i) => `
+          <tr class="${r.ts === entry.ts ? "bg-blue-50 font-semibold" : ""}">
+            <td class="py-2.5 px-4 font-bold text-blue-800">#${i + 1}</td>
+            <td class="py-2.5 px-4">${escapeHtml(r.name)} ${r.ts === entry.ts ? '<span class="text-[10px] bg-blue-700 text-white px-1.5 py-0.5 rounded ml-1">YOU</span>' : ""}</td>
+            <td class="py-2.5 px-4 text-slate-500">${escapeHtml(r.city || "India")}</td>
+            <td class="py-2.5 px-4 font-extrabold text-emerald-700">${Number(r.netScore).toFixed(2)}</td>
+            <td class="py-2.5 px-4">${r.accuracy}%</td>
+            <td class="py-2.5 px-4 text-slate-600">${formatTime(r.timeSec)}</td>
+          </tr>
+        `).join("");
+      }
+
+      document.getElementById("review-section-filters").innerHTML = examState.sections.map((sec, idx) =>
+        `<button type="button" onclick="renderReview(${idx})" class="rev-tab px-3 py-1.5 rounded-lg text-xs font-bold ${idx === 0 ? "bg-blue-700 text-white" : "bg-slate-100 text-slate-700"}">${sec.name}</button>`
+      ).join("");
+      renderReview(0);
+    }
+
+    function renderReview(secIdx) {
+      document.querySelectorAll(".rev-tab").forEach((el, i) => {
+        el.className = `rev-tab px-3 py-1.5 rounded-lg text-xs font-bold ${i === secIdx ? "bg-blue-700 text-white" : "bg-slate-100 text-slate-700"}`;
+      });
+      const sec = examState.sections[secIdx];
+      const letters = ["A", "B", "C", "D", "E"];
+      document.getElementById("review-questions-container").innerHTML = sec.questions.map((q, idx) => {
+        const unatt = q.selectedOption === null;
+        const ok = !unatt && q.selectedOption === q.correct;
+        const badge = unatt ? `<span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-200">Unattempted</span>`
+          : ok ? `<span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Correct (+1)</span>`
+          : `<span class="text-xs font-bold px-2 py-0.5 rounded bg-red-100 text-red-800">Wrong (-0.25)</span>`;
+        return `
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+            <div class="flex justify-between items-center mb-2"><span class="font-bold text-xs">Q${idx + 1} • ${q.topic || sec.name}</span>${badge}</div>
+            ${q.passage ? `<div class="text-xs bg-amber-50 border border-amber-200 p-2 rounded mb-2 whitespace-pre-line">${q.passage}</div>` : ""}
+            <p class="text-xs sm:text-sm font-medium whitespace-pre-line mb-3">${q.stem}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+              ${q.options.map((opt, oIdx) => `
+                <div class="px-3 py-2 rounded-lg border text-xs ${oIdx === q.correct ? "border-emerald-500 bg-emerald-50 font-semibold" : oIdx === q.selectedOption ? "border-red-400 bg-red-50" : "border-slate-200 bg-white"}">
+                  <strong>${letters[oIdx]}.</strong> ${opt} ${oIdx === q.correct ? "✓" : oIdx === q.selectedOption ? "✗" : ""}
+                </div>`).join("")}
+            </div>
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs"><strong>Explanation:</strong> ${q.explanation}</div>
+          </div>`;
+      }).join("");
+    }
+
+    function formatTime(sec) { return `${Math.floor(sec / 60)}m ${sec % 60}s`; }
+    function returnHome() {
+      document.getElementById("screen-result").classList.add("hidden");
+      document.getElementById("screen-home").classList.remove("hidden");
+      refreshHomeLeaderboard();
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      document.getElementById("student-name").value = localStorage.getItem("examforge_student_name") || "";
+      document.getElementById("student-city").value = localStorage.getItem("examforge_student_city") || "";
+      await loadDailyPaperFile();
+      selectMode("demo");
+    });
+  </script>
+</body>
+</html>
